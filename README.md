@@ -3,7 +3,7 @@
   <h1>System Design — Visual Atlas</h1>
   <p><strong>Every concept shown as a live animated diagram. No textbooks required.</strong></p>
   
-  [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new)
+  
 </div>
 
 <br/>
@@ -29,6 +29,14 @@ This project transforms massive enterprise engineering concepts into simple, vis
 9. **Circuit Breakers:** Hardware-level fail-fast mechanisms.
 10. **ACID vs BASE:** SQL vs NoSQL strict transactional paradigms.
 11. **Database Sharding:** Surgically splitting tables for throughput.
+
+## 💻 Tech Stack
+This project is intentionally built without heavy modern frameworks to ensure maximum performance, zero build-step complexity, and universal accessibility.
+
+*   **HTML5:** Semantic architecture with deep ARIA integration for screen-reader accessibility.
+*   **Vanilla CSS3:** Complex animation keyframes (`@keyframes`), fluid grid layouts, responsive typography (`clamp()`), and premium glassmorphism styling without any Tailwind or Bootstrap bloat.
+*   **Vanilla JavaScript (ES6+):** Lightweight DOM manipulation, hardware-accelerated `IntersectionObserver` scroll-reveals, and custom XSS-safe cursor tracking mechanisms. 
+*   **Core Fonts:** Google Fonts (`Inter`, `Syne`, `IBM Plex Mono`).
 
 ## ✨ Features
 *   **Fully Responsive:** Completely mobile-adaptive interface. Advanced architecture diagrams feature horizontal swipe mechanics for seamless integration on mobile browser windows.
