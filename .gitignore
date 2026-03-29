@@ -1,0 +1,6 @@
+_tools/
+.agent/
+"design system/"
+design-system/
+*.py
+__pycache__/
