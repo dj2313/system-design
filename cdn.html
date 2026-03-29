@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CDN — Content at the Edge | System Design</title>
+<meta name="description" content="Cache static content at edge nodes worldwide. Requests served from the nearest PoP — reducing latency from 200ms to under 10ms for billions of users.">
+<meta property="og:title" content="CDN — Content at the Edge">
+<meta property="og:description" content="Cache static content at edge nodes worldwide. Requests served from the nearest PoP — reducing latency from 200ms to under 10ms for billions of users.">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  body, p { font-family: 'Inter', sans-serif; }
+  .sec-title { font-family: 'Syne', sans-serif; font-size: 2.8rem; color: var(--cream); margin-bottom: 1rem; }
+  .sec-desc { font-size: 1.15rem; line-height: 1.7; color: var(--muted); max-width: 700px; font-weight: 300; font-family: 'Inter', sans-serif;}
+  .diag-card { border-radius: 16px; background: linear-gradient(145deg, var(--bg3) 0%, var(--bg) 100%); border: 1px solid var(--border2); box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+  .diag-card::before { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.85rem; top: -0.9rem; border-radius: 4px; border: 1px solid var(--border); }
+  .node { border-radius: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 0.95rem; }
+  .node-label { font-size: 1.05rem !important; }
+  .ab-card, .cb-state, .mq-queue, .ms-service { border-radius: 12px; }
+  .ab-title, .cb-state-name { font-family: 'Syne', sans-serif; }
+</style>
+</head>
+<body>
+<div id="cur"></div>
+<div id="cur2"></div>
+<nav>
+  <div class="nav-logo">
+    <div class="nav-dot"></div>
+    <a href="index.html" style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:0.5rem;">SD<span> / Visual Atlas</span></a>
+  </div>
+  <ul class="nav-items">
+    <li><a href="index.html">Course Index</a></li>
+  </ul>
+</nav><section id="cdn">
+<div class="grid-container" style="padding-bottom:0;"><a href="index.html" class="back-btn">← Back to Index</a></div>
+
+  <div class="sec-header reveal">
+    <div class="sec-eyebrow">07 · Global Distribution</div>
+    <h2 class="sec-title"><em>CDN</em> — Content at the Edge</h2>
+    <p class="sec-desc">Cache static content at edge nodes worldwide. Requests served from the nearest PoP — reducing latency from 200ms to under 10ms for billions of users.</p>
+  </div>
+
+  <div role="img" aria-label="CDN — GLOBAL EDGE NETWORK ANIMATION" class="diag-card reveal" data-title="CDN — GLOBAL EDGE NETWORK ANIMATION">
+    <div class="cdn-map" id="cdnMap">
+      <!-- Origin -->
+      <div class="cdn-origin">
+        <span>ORIGIN<br>SERVER</span>
+      </div>
+
+      <!-- Edge nodes -->
+      <div class="cdn-edge e1"><span>N. America<br>West</span></div>
+      <div class="cdn-edge e2"><span>Europe<br>West</span></div>
+      <div class="cdn-edge e3"><span>Asia<br>East</span></div>
+      <div class="cdn-edge e4"><span>S. America</span></div>
+      <div class="cdn-edge e5"><span>Africa<br>Central</span></div>
+      <div class="cdn-edge e6"><span>Asia<br>South</span></div>
+
+      <!-- Beams (SVG overlay for diagonal lines) -->
+      <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <line x1="50" y1="50" x2="12" y2="22" stroke="rgba(0,255,136,0.2)" stroke-width="0.3" stroke-dasharray="2,2"/>
+        <line x1="50" y1="50" x2="47" y2="15" stroke="rgba(0,255,136,0.2)" stroke-width="0.3" stroke-dasharray="2,2"/>
+        <line x1="50" y1="50" x2="88" y2="22" stroke="rgba(0,255,136,0.2)" stroke-width="0.3" stroke-dasharray="2,2"/>
+        <line x1="50" y1="50" x2="14" y2="78" stroke="rgba(0,255,136,0.2)" stroke-width="0.3" stroke-dasharray="2,2"/>
+        <line x1="50" y1="50" x2="50" y2="85" stroke="rgba(0,255,136,0.2)" stroke-width="0.3" stroke-dasharray="2,2"/>
+        <line x1="50" y1="50" x2="88" y2="78" stroke="rgba(0,255,136,0.2)" stroke-width="0.3" stroke-dasharray="2,2"/>
+      </svg>
+
+      <!-- Animated packets (absolute, JS-animated) -->
+      <div id="cdnPackets"></div>
+
+      <div style="position:absolute;bottom:0.6rem;left:50%;transform:translateX(-50%);font-size:1.25rem;color:var(--muted);letter-spacing:0.1em;white-space:nowrap">
+        CLOUDFLARE · AWS CLOUDFRONT · AKAMAI · FASTLY
+      </div>
+    </div>
+    <div style="margin-top:1rem;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem">
+      <div style="text-align:center">
+        <div style="font-family:'Syne',sans-serif;font-size:1.5rem;color:var(--green)">~10ms</div>
+        <div style="font-size:0.95rem;color:var(--muted)">Latency from nearest PoP</div>
+      </div>
+      <div style="text-align:center;border-left:1px solid var(--border2);border-right:1px solid var(--border2)">
+        <div style="font-family:'Syne',sans-serif;font-size:1.5rem;color:var(--green)">300+</div>
+        <div style="font-size:0.95rem;color:var(--muted)">Points of Presence (Cloudflare)</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-family:'Syne',sans-serif;font-size:1.5rem;color:var(--green)">95%</div>
+        <div style="font-size:0.95rem;color:var(--muted)">Cache hit rate (good config)</div>
+      </div>
+    </div>
+  </div>
+
+</section><div style="height:1px;background:linear-gradient(90deg,transparent,rgba(0,255,136,0.2),transparent)"></div>
+<footer>
+  <div class="footer-brand" style="width: 100%; text-align: center; font-size: 1.1rem; color: var(--green); font-family: 'Syne', sans-serif;">System Design</div>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Caching — Speed Layer | System Design</title>
+<meta name="description" content="Store expensive results in fast memory (RAM). Redis can return data in &lt;1ms vs 50ms+ from a database. A cache hit saves an entire DB round trip.">
+<meta property="og:title" content="Caching — Speed Layer">
+<meta property="og:description" content="Store expensive results in fast memory (RAM). Redis can return data in &lt;1ms vs 50ms+ from a database. A cache hit saves an entire DB round trip.">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  body, p { font-family: 'Inter', sans-serif; }
+  .sec-title { font-family: 'Syne', sans-serif; font-size: 2.8rem; color: var(--cream); margin-bottom: 1rem; }
+  .sec-desc { font-size: 1.15rem; line-height: 1.7; color: var(--muted); max-width: 700px; font-weight: 300; font-family: 'Inter', sans-serif;}
+  .diag-card { border-radius: 16px; background: linear-gradient(145deg, var(--bg3) 0%, var(--bg) 100%); border: 1px solid var(--border2); box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+  .diag-card::before { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.85rem; top: -0.9rem; border-radius: 4px; border: 1px solid var(--border); }
+  .node { border-radius: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 0.95rem; }
+  .node-label { font-size: 1.05rem !important; }
+  .ab-card, .cb-state, .mq-queue, .ms-service { border-radius: 12px; }
+  .ab-title, .cb-state-name { font-family: 'Syne', sans-serif; }
+</style>
+</head>
+<body>
+<div id="cur"></div>
+<div id="cur2"></div>
+<nav>
+  <div class="nav-logo">
+    <div class="nav-dot"></div>
+    <a href="index.html" style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:0.5rem;">SD<span> / Visual Atlas</span></a>
+  </div>
+  <ul class="nav-items">
+    <li><a href="index.html">Course Index</a></li>
+  </ul>
+</nav><section id="cache">
+<div class="grid-container" style="padding-bottom:0;"><a href="index.html" class="back-btn">← Back to Index</a></div>
+
+  <div class="sec-header reveal">
+    <div class="sec-eyebrow">02 · Performance</div>
+    <h2 class="sec-title"><em>Caching</em> — Speed Layer</h2>
+    <p class="sec-desc">Store expensive results in fast memory (RAM). Redis can return data in &lt;1ms vs 50ms+ from a database. A cache hit saves an entire DB round trip.</p>
+  </div>
+
+  <div class="two-col reveal">
+    <!-- Cache HIT -->
+    <div role="img" aria-label="CACHE HIT — FAST PATH (~1ms)" class="diag-card" data-title="CACHE HIT — FAST PATH (~1ms)">
+      <div class="center-col">
+        <div class="node orange-node"><span class="node-label">CLIENT REQUEST</span></div>
+        <div class="wire-v"><div class="pkt green"></div></div>
+        <div class="node cache-hit-node" style="border-color:rgba(0,255,136,0.3);background:rgba(0,255,136,0.06)">
+          <span class="node-label">REDIS CACHE</span>
+          <span class="node-sub" style="display:block;margin-top:0.2rem">🎯 DATA FOUND</span>
+        </div>
+        <div style="font-size:1.25rem;color:var(--green);padding:0.3rem 0.8rem;border:1px solid rgba(0,255,136,0.3);border-radius:2px;animation:flash-green 3s ease-in-out infinite">
+          ✓ CACHE HIT — returns instantly
+        </div>
+        <div class="wire-v" style="transform:rotate(180deg)"><div class="pkt green"></div></div>
+        <div class="node orange-node"><span class="node-label">RESPONSE → CLIENT</span><span class="node-sub" style="display:block">~0.5ms</span></div>
+        <div style="opacity:0.3;font-size:0.95rem;color:var(--muted);text-decoration:line-through;margin-top:0.5rem">DB never touched</div>
+      </div>
+    </div>
+
+    <!-- Cache MISS -->
+    <div role="img" aria-label="CACHE MISS — SLOW PATH (~50ms)" class="diag-card" data-title="CACHE MISS — SLOW PATH (~50ms)">
+      <div class="center-col">
+        <div class="node orange-node"><span class="node-label">CLIENT REQUEST</span></div>
+        <div class="wire-v"><div class="pkt orange"></div></div>
+        <div class="node cache-miss-node" style="border-color:rgba(255,107,53,0.3);background:rgba(255,107,53,0.06)">
+          <span class="node-label" style="color:var(--orange)">REDIS CACHE</span>
+          <span class="node-sub" style="display:block;margin-top:0.2rem">✗ NOT FOUND</span>
+        </div>
+        <div style="font-size:1.25rem;color:var(--orange);padding:0.3rem 0.8rem;border:1px solid rgba(255,107,53,0.3);border-radius:2px;animation:flash-orange 3s ease-in-out infinite 1.5s">
+          ✗ MISS — fetch from DB
+        </div>
+        <div class="wire-v"><div class="pkt orange"></div></div>
+        <div class="node blue-node">
+          <span class="node-label">DATABASE</span>
+          <span class="node-sub" style="display:block;margin-top:0.2rem">Query + return data</span>
+        </div>
+        <div style="font-size:1.25rem;color:var(--muted);margin-top:0.3rem">→ Store result in cache for next time</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cache Strategies -->
+  <div class="spacer"></div>
+  <div role="img" aria-label="CACHING STRATEGIES" class="diag-card reveal" data-title="CACHING STRATEGIES">
+    <div class="three-col">
+      <div style="text-align:center;padding:1rem">
+        <div style="font-size:1.0rem;color:var(--green);margin-bottom:0.4rem">Cache-Aside (Lazy)</div>
+        <div style="font-size:0.7rem;line-height:1.2;color:var(--muted)">App reads cache first → miss → fetch DB → write to cache. Most common pattern.</div>
+        <div style="margin-top:0.8rem;font-size:0.9rem;color:var(--muted2)">Used by: Redis, Memcached</div>
+      </div>
+      <div style="text-align:center;padding:1rem;border-left:1px solid var(--border2);border-right:1px solid var(--border2)">
+        <div style="font-size:1.0rem;color:var(--blue);margin-bottom:0.4rem">Write-Through</div>
+        <div style="font-size:0.7rem;line-height:1.2;color:var(--muted)">Every write goes to cache AND DB simultaneously. Cache always consistent but slower writes.</div>
+        <div style="margin-top:0.8rem;font-size:0.9rem;color:var(--muted2)">Used by: banking, inventory</div>
+      </div>
+      <div style="text-align:center;padding:1rem">
+        <div style="font-size:1.0rem;color:var(--orange);margin-bottom:0.4rem">Write-Back (Write-Behind)</div>
+        <div style="font-size:0.7rem;line-height:1.2;color:var(--muted)">Write to cache first, async sync to DB later. Fastest writes, risk of data loss on crash.</div>
+        <div style="margin-top:0.8rem;font-size:0.9rem;color:var(--muted2)">Used by: high-throughput logs</div>
+      </div>
+    </div>
+  </div>
+
+</section><div style="height:1px;background:linear-gradient(90deg,transparent,rgba(0,255,136,0.2),transparent)"></div>
+<footer>
+  <div class="footer-brand" style="width: 100%; text-align: center; font-size: 1.1rem; color: var(--green); font-family: 'Syne', sans-serif;">System Design</div>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>

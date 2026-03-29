@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Horizontal Scaling — Auto Scale | System Design</title>
+<meta name="description" content="As load increases, new servers spin up automatically. When load drops, they terminate. Watch it happen below — servers spawn under load, die when idle.">
+<meta property="og:title" content="Horizontal Scaling — Auto Scale">
+<meta property="og:description" content="As load increases, new servers spin up automatically. When load drops, they terminate. Watch it happen below — servers spawn under load, die when idle.">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  body, p { font-family: 'Inter', sans-serif; }
+  .sec-title { font-family: 'Syne', sans-serif; font-size: 2.8rem; color: var(--cream); margin-bottom: 1rem; }
+  .sec-desc { font-size: 1.15rem; line-height: 1.7; color: var(--muted); max-width: 700px; font-weight: 300; font-family: 'Inter', sans-serif;}
+  .diag-card { border-radius: 16px; background: linear-gradient(145deg, var(--bg3) 0%, var(--bg) 100%); border: 1px solid var(--border2); box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+  .diag-card::before { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.85rem; top: -0.9rem; border-radius: 4px; border: 1px solid var(--border); }
+  .node { border-radius: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 0.95rem; }
+  .node-label { font-size: 1.05rem !important; }
+  .ab-card, .cb-state, .mq-queue, .ms-service { border-radius: 12px; }
+  .ab-title, .cb-state-name { font-family: 'Syne', sans-serif; }
+</style>
+</head>
+<body>
+<div id="cur"></div>
+<div id="cur2"></div>
+<nav>
+  <div class="nav-logo">
+    <div class="nav-dot"></div>
+    <a href="index.html" style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:0.5rem;">SD<span> / Visual Atlas</span></a>
+  </div>
+  <ul class="nav-items">
+    <li><a href="index.html">Course Index</a></li>
+  </ul>
+</nav><section id="scaling">
+<div class="grid-container" style="padding-bottom:0;"><a href="index.html" class="back-btn">← Back to Index</a></div>
+
+  <div class="sec-header reveal">
+    <div class="sec-eyebrow">08 · Scalability</div>
+    <h2 class="sec-title"><em>Horizontal Scaling</em> — Auto Scale</h2>
+    <p class="sec-desc">As load increases, new servers spin up automatically. When load drops, they terminate. Watch it happen below — servers spawn under load, die when idle.</p>
+  </div>
+
+  <div class="two-col reveal">
+    <div role="img" aria-label="AUTO SCALING — WATCH SERVERS SPAWN" class="diag-card" data-title="AUTO SCALING — WATCH SERVERS SPAWN">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:1.5rem;padding:1rem">
+        <!-- Load indicator -->
+        <div style="width:100%;text-align:center">
+          <div style="font-size:0.95rem;color:var(--muted);margin-bottom:0.4rem">INCOMING TRAFFIC LOAD</div>
+          <div style="height:8px;background:var(--bg);border-radius:4px;overflow:hidden;border:1px solid var(--border)">
+            <div style="height:100%;background:linear-gradient(90deg,var(--green),var(--orange));animation:scale-load-anim 6s ease-in-out infinite;border-radius:4px"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:1.25rem;color:var(--muted);margin-top:0.3rem">
+            <span>LOW</span><span>MEDIUM</span><span>HIGH</span><span>PEAK</span>
+          </div>
+        </div>
+
+        <!-- Server farm -->
+        <div style="text-align:center;font-size:0.9rem;color:var(--muted);margin-bottom:0.4rem">SERVER POOL</div>
+        <div style="display:flex;gap:0.8rem;flex-wrap:wrap;justify-content:center">
+          <div class="node active-node" style="text-align:center;min-width:80px">
+            <span class="node-label">Server 1</span>
+            <span class="node-sub" style="display:block">Always on</span>
+            <div class="srv-bar"><div class="srv-bar-fill" style="animation-duration:1.8s"></div></div>
+          </div>
+          <div class="node active-node" style="text-align:center;min-width:80px">
+            <span class="node-label">Server 2</span>
+            <span class="node-sub" style="display:block">Always on</span>
+            <div class="srv-bar"><div class="srv-bar-fill d2"></div></div>
+          </div>
+          <div class="node scale-srv spawn" style="min-width:80px;text-align:center">
+            <span style="font-size:0.95rem;display:block;color:var(--green)">Server 3</span>
+            <span style="font-size:1.25rem;color:var(--muted);display:block">Auto spawn</span>
+            <div class="srv-bar"><div class="srv-bar-fill d3"></div></div>
+          </div>
+          <div class="node scale-srv spawn s2" style="min-width:80px;text-align:center">
+            <span style="font-size:0.95rem;display:block;color:var(--green)">Server 4</span>
+            <span style="font-size:1.25rem;color:var(--muted);display:block">Auto spawn</span>
+            <div class="srv-bar"><div class="srv-bar-fill d2"></div></div>
+          </div>
+          <div class="node scale-srv spawn s3" style="min-width:80px;text-align:center">
+            <span style="font-size:0.95rem;display:block;color:var(--green)">Server 5</span>
+            <span style="font-size:1.25rem;color:var(--muted);display:block">Auto spawn</span>
+            <div class="srv-bar"><div class="srv-bar-fill"></div></div>
+          </div>
+        </div>
+        <div style="font-size:0.95rem;color:var(--muted);text-align:center">Fading servers = auto-scaling in/out based on load</div>
+      </div>
+      <div class="diag-note">● LIVE</div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <div role="img" aria-label="VERTICAL vs HORIZONTAL" class="diag-card" data-title="VERTICAL vs HORIZONTAL">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+          <div style="text-align:center;padding:1rem;border:1px solid rgba(255,77,109,0.2);background:rgba(255,77,109,0.04);border-radius:2px">
+            <div style="font-size:0.95rem;color:var(--red);margin-bottom:0.5rem">VERTICAL SCALE ↑</div>
+            <div style="font-size:2rem">🖥</div>
+            <div style="font-size:1.0rem;color:var(--muted);margin-top:0.5rem;line-height:1.5">Bigger machine. More RAM, more CPU. Has a physical limit. Single point of failure.</div>
+          </div>
+          <div style="text-align:center;padding:1rem;border:1px solid rgba(0,255,136,0.2);background:rgba(0,255,136,0.04);border-radius:2px">
+            <div style="font-size:0.95rem;color:var(--green);margin-bottom:0.5rem">HORIZONTAL SCALE →</div>
+            <div style="font-size:1rem">🖥🖥🖥</div>
+            <div style="font-size:1.0rem;color:var(--muted);margin-top:0.5rem;line-height:1.5">More machines. Infinite theoretical limit. Fault tolerant. The cloud way.</div>
+          </div>
+        </div>
+      </div>
+      <div role="img" aria-label="CONSISTENT HASHING" class="diag-card" data-title="CONSISTENT HASHING">
+        <div style="font-size:1.05rem;color:var(--muted);line-height:1.7">
+          When you add/remove servers, consistent hashing ensures only <span style="color:var(--green)">K/N keys</span> are remapped (not everything). Used by Cassandra, DynamoDB, Akamai CDN to minimize cache invalidation on cluster resize.
+        </div>
+        <div style="margin-top:0.8rem;display:flex;align-items:center;justify-content:center;gap:0.5rem">
+          <div style="width:80px;height:80px;border-radius:50%;border:1px dashed var(--border);position:relative;display:flex;align-items:center;justify-content:center">
+            <div style="font-size:1.25rem;color:var(--muted)">Hash Ring</div>
+            <div style="position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:10px;height:10px;border-radius:50%;background:var(--green)"></div>
+            <div style="position:absolute;top:50%;right:-6px;transform:translateY(-50%);width:10px;height:10px;border-radius:50%;background:var(--blue)"></div>
+            <div style="position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);width:10px;height:10px;border-radius:50%;background:var(--orange)"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section><div style="height:1px;background:linear-gradient(90deg,transparent,rgba(0,255,136,0.2),transparent)"></div>
+<footer>
+  <div class="footer-brand" style="width: 100%; text-align: center; font-size: 1.1rem; color: var(--green); font-family: 'Syne', sans-serif;">System Design</div>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>

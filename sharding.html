@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sharding — Split Your Database | System Design</title>
+<meta name="description" content="One database can't hold the world's data. Sharding splits data across multiple database nodes. Each node holds a slice — together they scale infinitely.">
+<meta property="og:title" content="Sharding — Split Your Database">
+<meta property="og:description" content="One database can't hold the world's data. Sharding splits data across multiple database nodes. Each node holds a slice — together they scale infinitely.">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  body, p { font-family: 'Inter', sans-serif; }
+  .sec-title { font-family: 'Syne', sans-serif; font-size: 2.8rem; color: var(--cream); margin-bottom: 1rem; }
+  .sec-desc { font-size: 1.15rem; line-height: 1.7; color: var(--muted); max-width: 700px; font-weight: 300; font-family: 'Inter', sans-serif;}
+  .diag-card { border-radius: 16px; background: linear-gradient(145deg, var(--bg3) 0%, var(--bg) 100%); border: 1px solid var(--border2); box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+  .diag-card::before { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.85rem; top: -0.9rem; border-radius: 4px; border: 1px solid var(--border); }
+  .node { border-radius: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 0.95rem; }
+  .node-label { font-size: 1.05rem !important; }
+  .ab-card, .cb-state, .mq-queue, .ms-service { border-radius: 12px; }
+  .ab-title, .cb-state-name { font-family: 'Syne', sans-serif; }
+</style>
+</head>
+<body>
+<div id="cur"></div>
+<div id="cur2"></div>
+<nav>
+  <div class="nav-logo">
+    <div class="nav-dot"></div>
+    <a href="index.html" style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:0.5rem;">SD<span> / Visual Atlas</span></a>
+  </div>
+  <ul class="nav-items">
+    <li><a href="index.html">Course Index</a></li>
+  </ul>
+</nav><section id="sharding">
+<div class="grid-container" style="padding-bottom:0;"><a href="index.html" class="back-btn">← Back to Index</a></div>
+
+  <div class="sec-header reveal">
+    <div class="sec-eyebrow">11 · Data Partitioning</div>
+    <h2 class="sec-title"><em>Sharding</em> — Split Your Database</h2>
+    <p class="sec-desc">One database can't hold the world's data. Sharding splits data across multiple database nodes. Each node holds a slice — together they scale infinitely.</p>
+  </div>
+
+  <div role="img" aria-label="HORIZONTAL SHARDING — HASH-BASED PARTITION" class="diag-card reveal" data-title="HORIZONTAL SHARDING — HASH-BASED PARTITION">
+    <div class="center-col">
+      <!-- All data coming in -->
+      <div class="node orange-node" style="padding:0.6rem 2rem"><span class="node-label">ALL WRITE REQUESTS</span></div>
+      <div class="wire-v"><div class="pkt orange"></div></div>
+
+      <!-- Hash function -->
+      <div class="node" style="padding:0.8rem 3rem;border-color:rgba(255,209,102,0.4);background:rgba(255,209,102,0.06)">
+        <span class="node-label" style="color:var(--yellow)">SHARD KEY HASH FUNCTION</span>
+        <span class="node-sub" style="display:block;margin-top:0.2rem">shard = hash(user_id) % num_shards</span>
+      </div>
+
+      <!-- Fan out to shards -->
+      <div style="width:100%;height:30px;position:relative;display:flex;justify-content:space-around;align-items:flex-end;margin-top:-4px">
+        <div style="width:1px;height:100%;background:var(--border)"></div>
+        <div style="width:1px;height:100%;background:var(--border)"></div>
+        <div style="width:1px;height:100%;background:var(--border)"></div>
+        <div style="width:1px;height:100%;background:var(--border)"></div>
+      </div>
+
+      <!-- Shard DBs -->
+      <div class="shard-dbs">
+        <div class="shard-db">
+          <div class="shard-db-label">SHARD 0</div>
+          <div class="shard-range">user_id: 0-24%</div>
+          <div class="shard-bar"><div class="shard-fill sf1"></div></div>
+        </div>
+        <div class="shard-db">
+          <div class="shard-db-label">SHARD 1</div>
+          <div class="shard-range">user_id: 25-49%</div>
+          <div class="shard-bar"><div class="shard-fill sf2"></div></div>
+        </div>
+        <div class="shard-db">
+          <div class="shard-db-label">SHARD 2</div>
+          <div class="shard-range">user_id: 50-74%</div>
+          <div class="shard-bar"><div class="shard-fill sf3"></div></div>
+        </div>
+        <div class="shard-db">
+          <div class="shard-db-label">SHARD 3</div>
+          <div class="shard-range">user_id: 75-99%</div>
+          <div class="shard-bar"><div class="shard-fill sf4"></div></div>
+        </div>
+      </div>
+
+      <div style="font-size:0.95rem;color:var(--muted);text-align:center;max-width:400px;line-height:1.6">
+        Each shard = independent DB with ~25% of total data. Add more shards → more capacity.
+        <span style="color:var(--yellow)"> Challenge:</span> Cross-shard queries and shard rebalancing.
+      </div>
+    </div>
+  </div>
+
+</section><div style="height:1px;background:linear-gradient(90deg,transparent,rgba(0,255,136,0.2),transparent)"></div>
+<footer>
+  <div class="footer-brand" style="width: 100%; text-align: center; font-size: 1.1rem; color: var(--green); font-family: 'Syne', sans-serif;">System Design</div>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>

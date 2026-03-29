@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DB Replication — Reads at Scale | System Design</title>
+<meta name="description" content="Primary handles all writes. Replicas sync asynchronously and handle reads. Scales read throughput linearly. Primary dies? Replica becomes new primary.">
+<meta property="og:title" content="DB Replication — Reads at Scale">
+<meta property="og:description" content="Primary handles all writes. Replicas sync asynchronously and handle reads. Scales read throughput linearly. Primary dies? Replica becomes new primary.">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  body, p { font-family: 'Inter', sans-serif; }
+  .sec-title { font-family: 'Syne', sans-serif; font-size: 2.8rem; color: var(--cream); margin-bottom: 1rem; }
+  .sec-desc { font-size: 1.15rem; line-height: 1.7; color: var(--muted); max-width: 700px; font-weight: 300; font-family: 'Inter', sans-serif;}
+  .diag-card { border-radius: 16px; background: linear-gradient(145deg, var(--bg3) 0%, var(--bg) 100%); border: 1px solid var(--border2); box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+  .diag-card::before { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.85rem; top: -0.9rem; border-radius: 4px; border: 1px solid var(--border); }
+  .node { border-radius: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 0.95rem; }
+  .node-label { font-size: 1.05rem !important; }
+  .ab-card, .cb-state, .mq-queue, .ms-service { border-radius: 12px; }
+  .ab-title, .cb-state-name { font-family: 'Syne', sans-serif; }
+</style>
+</head>
+<body>
+<div id="cur"></div>
+<div id="cur2"></div>
+<nav>
+  <div class="nav-logo">
+    <div class="nav-dot"></div>
+    <a href="index.html" style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:0.5rem;">SD<span> / Visual Atlas</span></a>
+  </div>
+  <ul class="nav-items">
+    <li><a href="index.html">Course Index</a></li>
+  </ul>
+</nav><section id="replication">
+<div class="grid-container" style="padding-bottom:0;"><a href="index.html" class="back-btn">← Back to Index</a></div>
+
+  <div class="sec-header reveal">
+    <div class="sec-eyebrow">05 · Data Layer</div>
+    <h2 class="sec-title"><em>DB Replication</em> — Reads at Scale</h2>
+    <p class="sec-desc">Primary handles all writes. Replicas sync asynchronously and handle reads. Scales read throughput linearly. Primary dies? Replica becomes new primary.</p>
+  </div>
+
+  <div role="img" aria-label="PRIMARY-REPLICA REPLICATION — LIVE SYNC" class="diag-card reveal" data-title="PRIMARY-REPLICA REPLICATION — LIVE SYNC">
+    <div style="display:grid;grid-template-columns:auto 1fr auto auto auto;align-items:center;gap:0.8rem">
+      <!-- Write client -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:0.5rem">
+        <div style="font-size:0.9rem;color:var(--muted);letter-spacing:0.1em">WRITES</div>
+        <div class="node blue-node"><span class="node-label">App Server</span></div>
+      </div>
+
+      <!-- Wire -->
+      <div style="position:relative;height:2px;background:linear-gradient(90deg,rgba(77,159,255,0.4),transparent)">
+        <div class="pkt blue" style="top:-3px;animation:pkt-lr 2s linear infinite"></div>
+      </div>
+
+      <!-- Primary DB -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:0.3rem">
+        <div style="font-size:1.25rem;color:var(--blue)">PRIMARY</div>
+        <div class="node blue-node primary-db" style="padding:1rem 0.8rem;text-align:center">
+          <span class="node-label">PostgreSQL</span>
+          <span class="node-sub" style="display:block;margin-top:0.2rem">All WRITEs</span>
+          <div class="srv-bar" style="margin-top:0.5rem;width:80px">
+            <div class="srv-bar-fill" style="animation-duration:1.5s"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Replication wire -->
+      <div style="position:relative;height:2px;width:60px;background:linear-gradient(90deg,rgba(0,255,136,0.3),transparent)">
+        <div class="pkt green" style="top:-3px;animation:pkt-lr 1.5s linear infinite"></div>
+        <div class="pkt green" style="top:-3px;animation:pkt-lr 1.5s linear infinite 0.5s"></div>
+        <div style="position:absolute;top:-16px;font-size:1.2rem;color:var(--muted);white-space:nowrap">async sync</div>
+      </div>
+
+      <!-- Replicas -->
+      <div style="display:flex;flex-direction:column;gap:0.5rem">
+        <div style="font-size:1.25rem;color:var(--green);margin-bottom:0.2rem">REPLICAS (READs only)</div>
+        <div class="node active-node replica-db"><span class="node-label">Replica 1</span><span class="node-sub" style="display:block">Read traffic →</span></div>
+        <div class="node active-node replica-db r2"><span class="node-label">Replica 2</span><span class="node-sub" style="display:block">Read traffic →</span></div>
+        <div class="node active-node replica-db r3"><span class="node-label">Replica 3</span><span class="node-sub" style="display:block">Read traffic →</span></div>
+      </div>
+    </div>
+    <div style="margin-top:1.2rem;padding:0.8rem;background:rgba(255,209,102,0.05);border:1px solid rgba(255,209,102,0.2);border-radius:2px">
+      <span style="font-size:0.95rem;color:var(--yellow)">⚠ Trade-off:</span>
+      <span style="font-size:0.95rem;color:var(--muted);margin-left:0.4rem">Replica data may lag 10–100ms behind primary. This is <strong style="color:var(--cream)">eventual consistency</strong> — reads may return slightly stale data.</span>
+    </div>
+    <div class="diag-note">● LIVE SYNC ANIMATION</div>
+  </div>
+
+</section><div style="height:1px;background:linear-gradient(90deg,transparent,rgba(0,255,136,0.2),transparent)"></div>
+<footer>
+  <div class="footer-brand" style="width: 100%; text-align: center; font-size: 1.1rem; color: var(--green); font-family: 'Syne', sans-serif;">System Design</div>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
